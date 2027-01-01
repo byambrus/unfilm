@@ -38,7 +38,7 @@ h1 span { display: block; }
 .wobbly { font-weight: 500; font-variation-settings: 'CASL' 1; transform: rotate(-2.2deg) skewX(-8deg); color: var(--dim); }
 .straight { font-weight: 800; }
 footer { padding: 2rem var(--gap); color: var(--dim); font-size: 0.875rem; text-align: center; }
-footer p { max-width: 46rem; margin: auto; text-wrap: balance; }
+footer p { max-width: 70rem; margin: auto; text-wrap: balance; }
 footer .maker { margin-bottom: 0.75rem; color: var(--light); font-size: 1rem; }
 
 /* The screen: filmed at an angle while it waits, straight as soon as there is a video */
