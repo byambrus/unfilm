@@ -3,7 +3,9 @@
 
 // A simulated clip with known corners.
 import Foundation
+#if !os(WASI)
 import Dispatch
+#endif
 
 let W = 1280, H = 720, frames = 48
 let unit = [Pt(x: 0, y: 0), Pt(x: 1, y: 0), Pt(x: 1, y: 1), Pt(x: 0, y: 1)]

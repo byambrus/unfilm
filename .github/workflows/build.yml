@@ -24,3 +24,30 @@ jobs:
         run: bash package.sh
       - name: Open the app
         run: bash tests/open.sh Unfilm.dmg
+
+  web:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v5
+      - name: Compile the tracking code to WebAssembly
+        run: |
+          docker run --rm -v "$GITHUB_WORKSPACE:/unfilm" -w /unfilm/web swift:6.4.4 bash -c '
+            swift sdk install https://download.swift.org/swift-6.4.4-release/wasm-sdk/swift-6.4.4-RELEASE/swift-6.4.4-RELEASE_wasm.artifactbundle.tar.gz \
+              --checksum 01e9c7af493f398d545050d5279901fff0fd9f3d0bd2fb345fd5ea862063a734
+            bash build.sh && bash tests/build.sh && chown -R '"$(id -u)"' build'
+      - name: Build the page
+        run: |
+          corepack enable pnpm
+          pnpm install --frozen-lockfile
+          pnpm build
+      - name: Run the tests in Chrome
+        run: pnpm test
+      - uses: actions/upload-artifact@v7
+        with:
+          name: web
+          path: web/dist
+          if-no-files-found: error

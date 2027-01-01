@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Unfilm: a straight video from a filmed screen</title>
+<meta name="description" content="Turn a handheld video of a screen into a clean, straight video of just that screen. Free, in your browser, without an upload.">
+<meta name="theme-color" content="#242b49">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="canonical" href="https://unfilm.markambrus.com/">
+<meta property="og:title" content="Unfilm">
+<meta property="og:description" content="Filmed by hand. Looks screen recorded. Free, in your browser, without an upload.">
+<meta property="og:image" content="https://unfilm.markambrus.com/demo.jpg">
+<meta property="og:url" content="https://unfilm.markambrus.com/">
+<link rel="stylesheet" href="/src/style.css">
+<script type="module" src="/src/main.ts"></script>
+</head>
+<body data-state="idle">
+
+<svg hidden>
+  <symbol id="i-play" viewBox="0 0 20 20"><path d="M5 3v14l12-7z"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 20 20"><path d="M5 3h4v14H5zM11 3h4v14h-4z"/></symbol>
+  <symbol id="i-back" viewBox="0 0 20 20"><path d="M4 3h3v14H4zM17 3v14L8 10z"/></symbol>
+  <symbol id="i-next" viewBox="0 0 20 20"><path d="M13 3h3v14h-3zM3 3v14l9-7z"/></symbol>
+</svg>
+
+<header>
+  <a class="brand" href="/"><img src="/icon.svg" alt="" width="40" height="40">Unfilm</a>
+  <nav>
+    <a href="https://github.com/byambrus/unfilm#install">Mac app</a>
+    <a href="https://github.com/byambrus/unfilm">Source code</a>
+  </nav>
+</header>
+
+<main>
+  <h1><span class="wobbly">Filmed by hand.</span> <span class="straight">Looks screen recorded.</span></h1>
+
+  <div class="stage">
+    <div class="screen" id="screen">
+      <i class="mark"></i><i class="mark"></i><i class="mark"></i><i class="mark"></i>
+      <input type="file" id="file" accept="video/*,.mkv" hidden>
+
+      <section id="idle">
+        <p class="call"><span class="mouse">Drop a video of a screen here</span><span class="touch">Choose a video of a screen</span></p>
+        <button type="button" class="main" data-do="choose">Choose video</button>
+        <p>The video stays on this device. You check the result before you save it.</p>
+      </section>
+
+      <section id="working" hidden>
+        <p class="name"></p>
+        <p class="call" id="step" role="status"></p>
+        <progress id="progress" max="1" aria-labelledby="step"></progress>
+        <button type="button" data-do="cancel">Cancel</button>
+      </section>
+
+      <section id="corners" hidden>
+        <div class="explain"><h2 id="corners-title"></h2><p id="corners-text"></p></div>
+        <div class="editor"><canvas class="photo"></canvas><svg aria-hidden="true"><polygon/></svg><canvas class="lens" hidden></canvas></div>
+        <div class="row actions">
+          <button type="button" data-do="undo" title="Undo the last move">Undo</button>
+          <button type="button" data-do="redo" title="Redo the last move">Redo</button>
+          <button type="button" data-do="reset" title="Back to the corners you started with">Reset</button>
+          <span class="space"></span>
+          <button type="button" data-do="cancelEdit" title="Leave without changing anything (Esc)">Cancel</button>
+          <button type="button" class="main" data-do="apply" title="Use these corners for the whole video and check the result (Return)">Apply</button>
+        </div>
+      </section>
+
+      <section id="review" hidden>
+        <div class="row show">
+          <h2 class="name"></h2>
+          <span class="space"></span>
+          <label class="lines"><input type="checkbox" id="lines" checked> Red lines</label>
+          <fieldset class="switch">
+            <legend class="unseen">What the preview shows</legend>
+            <label><input type="radio" name="view" value="check" checked><span>Crop check</span></label>
+            <label><input type="radio" name="view" value="final"><span>Final picture</span></label>
+          </fieldset>
+        </div>
+        <div class="picture"><div class="crop"><div class="edge"></div></div></div>
+        <p id="review-text"></p>
+        <div class="row">
+          <button type="button" class="icon" data-do="back" aria-label="One frame back" title="One frame back (←)"><svg><use href="#i-back"/></svg></button>
+          <button type="button" class="icon" data-do="toggle" aria-label="Play" title="Play or pause (Space)"><svg><use href="#i-play"/></svg></button>
+          <button type="button" class="icon" data-do="next" aria-label="One frame forward" title="One frame forward (→)"><svg><use href="#i-next"/></svg></button>
+          <input type="range" id="position" min="0" aria-label="Frame">
+          <output id="where"></output>
+        </div>
+        <div class="row actions">
+          <button type="button" data-do="close" title="Leave this video (Esc)">Close</button>
+          <button type="button" data-do="undo" class="history" title="Undo the last corner correction">Undo</button>
+          <button type="button" data-do="redo" class="history" title="Redo the last corner correction">Redo</button>
+          <span class="space"></span>
+          <button type="button" data-do="edit">Adjust corners</button>
+          <button type="button" class="main" data-do="create">Create video</button>
+        </div>
+      </section>
+
+      <section id="done" hidden>
+        <p class="call">Your video is ready</p>
+        <video id="result" controls playsinline></video>
+        <p class="name"></p>
+        <p id="silent" class="warning" hidden>This browser could not copy the sound of this video.</p>
+        <div class="row centre">
+          <a class="main" id="download">Download</a>
+          <button type="button" id="share" hidden>Share</button>
+          <button type="button" data-do="review">Back to the check</button>
+          <button type="button" data-do="choose">New video</button>
+        </div>
+      </section>
+
+      <section id="failed" hidden>
+        <p class="call" id="problem" role="alert"></p>
+        <button type="button" class="main" data-do="choose">Choose another video</button>
+      </section>
+    </div>
+  </div>
+
+  <div class="more">
+    <figure>
+      <video id="demo" src="/demo.mp4" poster="/demo.jpg" width="1234" height="438" muted loop playsinline controls preload="none"></video>
+      <figcaption><strong>Left:</strong> filmed by hand with an iPhone. <strong>Right:</strong> what Unfilm made of it, without any correction by hand. Shown at 3× speed, with private details covered.</figcaption>
+    </figure>
+
+    <section>
+      <h2>Unfilm finds the screen and follows it</h2>
+      <p>You filmed a phone, a laptop, a TV or a kiosk, at an angle and with shaky hands. Unfilm finds the screen in every frame, straightens it, and cuts everything else away. The sound stays.</p>
+    </section>
+    <section>
+      <h2>You check the crop first</h2>
+      <p>The preview marks the crop edge in red and also shows a little of what is cut off. If an edge is off, drag the four corners. One correction applies to the whole video.</p>
+    </section>
+    <section>
+      <h2>Your video is not uploaded</h2>
+      <p>Your browser does all the work on your device. Once this page has loaded, it even works without an internet connection.</p>
+    </section>
+    <section>
+      <h2>How to film</h2>
+      <ul>
+        <li>Keep all four corners of the screen in the picture.</li>
+        <li>Turn the screen brightness up and avoid reflections.</li>
+        <li>Move slowly. Shake is fine, motion blur is not.</li>
+      </ul>
+    </section>
+    <section>
+      <h2>What to expect</h2>
+      <ul>
+        <li>The result is an MP4 video without HDR, with at most 60 frames per second and 3840 pixels on the longer side.</li>
+        <li>It has the detail your camera captured. Unfilm cannot restore sharpness.</li>
+        <li>While the screen is black or partly outside the picture, its edges are estimated.</li>
+        <li>Long videos take a while. Keep this page open until the video is ready.</li>
+      </ul>
+    </section>
+  </div>
+</main>
+
+<footer>
+  <p>Unfilm is free software under the <a href="https://github.com/byambrus/unfilm/blob/main/LICENSE">GNU General Public License, version 3</a>, without any warranty. It contains <a href="/licenses.txt">parts by others</a>. © 2026 Mark Ambrus. Only process videos you have the right to use.</p>
+</footer>
+
+<dialog id="question"><h2></h2><p></p><div class="row"></div></dialog>
+<noscript>Unfilm needs JavaScript, because your browser does all the work.</noscript>
+</body>
+</html>

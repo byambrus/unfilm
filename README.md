@@ -126,13 +126,40 @@ In tests on computer generated 1080p clips with known corners, the average corne
 | `Sources/Job.swift` | State of the app and what each button does |
 | `Sources/App.swift`, `Review.swift`, `Corners.swift` | Windows and views |
 
-`Core.swift` and `Edges.swift` are pure Swift without Apple frameworks. Their tests film a simulated screen with known corners and run on macOS and Linux. On macOS, a second test saves that clip as a real video with sound and sends it through the same code as the app:
+`Core.swift` and `Edges.swift` are pure Swift without Apple frameworks. Their tests film a simulated screen with known corners and run on macOS, on Linux and as WebAssembly. On macOS, a second test saves that clip as a real video with sound and sends it through the same code as the app:
 
 ```sh
 bash tests/run.sh
 ```
 
 `bash package.sh` makes the disk image. To publish a new version, change `VERSION` in `build.sh` and start the Release workflow on the Actions page.
+
+### Web version
+
+The folder `web` holds a version for the browser. It does the same on the device of the visitor: the page does not send the video anywhere, and its security rules block connections to other servers.
+
+| Folder | Content |
+|---|---|
+| `web/core/` | Calls from JavaScript to the Swift code, and a search for rectangles in place of Apple's |
+| `web/src/` | The page, the workers that read and write the video, and the shader that straightens it |
+| `web/tests/` | Sends simulated clips through the finished page in Chrome |
+
+`Core.swift` and `Edges.swift` are compiled to WebAssembly. [Mediabunny](https://mediabunny.dev) reads and writes the video files. To build the page you need [Swift from swift.org with its WebAssembly SDK](https://www.swift.org/documentation/articles/wasm-getting-started.html), Node.js and pnpm:
+
+```sh
+cd web
+pnpm install
+bash build.sh
+pnpm dev
+```
+
+To test it:
+
+```sh
+bash tests/build.sh
+pnpm build
+pnpm test
+```
 
 ## Contributing
 

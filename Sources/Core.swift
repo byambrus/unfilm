@@ -1,9 +1,13 @@
 // Copyright (C) 2026 Mark Ambrus
 // SPDX-License-Identifier: GPL-3.0-only
 
-// No Apple frameworks, so that the tests also run on Linux.
+// No Apple frameworks, so that the web version uses the same code and the tests also run on Linux.
+#if os(WASI)
+import WASILibc
+#else
 import Foundation
 import Dispatch
+#endif
 
 struct Pt { var x: Double, y: Double }
 func + (a: Pt, b: Pt) -> Pt { Pt(x: a.x + b.x, y: a.y + b.y) }
@@ -633,12 +637,13 @@ func rating(_ g: Gray, _ q: Quad) -> Double {
     return screenScore(g, q) * pow(min(max(q.area, 0) / Double(g.w * g.h), 1), 0.35) * exp(-2 * out)
 }
 
-func bestScreen(_ g: Gray, _ cands: [Quad]) -> Found? {
+/// `likely`: a factor for the score of each shape.
+func bestScreen(_ g: Gray, _ cands: [Quad], likely: (Quad) -> Double = { _ in 1 }) -> Found? {
     var all: [Found] = [], tried: [Quad] = []
     let full = Double(g.w * g.h)
     func rate(_ q: Quad) {
         guard q.isConvex, q.area > 0.06 * full, q.area < 1.5 * full, !all.contains(where: { $0.quad.maxDistance(q) < 2 }) else { return }
-        let v = rating(g, q)
+        let v = rating(g, q) * likely(q)
         if v > 0.05 { all.append(Found(quad: q, score: v)) }
     }
     for c in cands where c.isConvex && !tried.contains(where: { $0.maxDistance(c) < 7 }) {

@@ -5,3 +5,7 @@ Unfilm.dmg
 *.mov
 *.MOV
 *.mp4
+!web/public/demo.mp4
+web/node_modules/
+web/build/
+web/dist/

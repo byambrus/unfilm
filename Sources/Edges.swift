@@ -1,9 +1,13 @@
 // Copyright (C) 2026 Mark Ambrus
 // SPDX-License-Identifier: GPL-3.0-only
 
-// No Apple frameworks, so that the tests also run on Linux.
+// No Apple frameworks, so that the web version uses the same code and the tests also run on Linux.
+#if os(WASI)
+import WASILibc
+#else
 import Foundation
 import Dispatch
+#endif
 
 /// Outward bow of each side at its middle, as a share of the screen size. Lenses and video stabilisation bend long edges,
 /// by the same amount throughout a clip.
@@ -272,13 +276,19 @@ final class EdgeRefiner {
     private var sets: [EdgeSet] = []
     init(guess: [Quad], w: Int, h: Int) { self.guess = guess; self.w = w; self.h = h; u = max(0.5, Double(max(w, h)) / 1920) }
 
-    func add(_ f: Frame) {
-        let q = guess[min(sets.count, guess.count - 1)]
-        var s = Edges.measure(f, q, u: u, R: 12)
+    func add(_ f: Frame) { add(measure(f, at: sets.count)) }
+    /// Frames can be measured in any order, but have to be added in theirs.
+    func measure(_ f: Frame, at i: Int) -> EdgeSet {
+        let q = guess[min(i, guess.count - 1)]
+        let s = Edges.measure(f, q, u: u, R: 12)
         // the coarse track was off: measure again from here
         if let n = corners(s, q), n.isConvex, case let d = n.maxDistance(q), d > 4 * u, d < 30 * u {
-            s = Edges.measure(f, n, u: u, R: 12)
+            return Edges.measure(f, n, u: u, R: 12)
         }
+        return s
+    }
+    func add(_ measured: EdgeSet) {
+        var s = measured
         let keep = min(4, guess.count / 6000 + 1)   // saves memory in long clips
         if keep > 1 {
             func thin(_ p: [SIMD3<Float>]) -> [SIMD3<Float>] { p.enumerated().filter { $0.offset % keep == 0 }.map { $0.element } }

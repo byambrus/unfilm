@@ -1,0 +1,23 @@
+{
+  "name": "unfilm-web",
+  "private": true,
+  "type": "module",
+  "license": "GPL-3.0-only",
+  "packageManager": "pnpm@11.13.1",
+  "scripts": {
+    "core": "bash build.sh",
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "test": "node --no-warnings tests/core.mjs && node tests/run.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/recursive": "^6.0.2",
+    "mediabunny": "1.66.8"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "playwright-core": "^1.66.1",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6"
+  }
+}
