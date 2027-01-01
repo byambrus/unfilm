@@ -20,7 +20,7 @@ files="$(mktemp -d)"
 trap 'rm -rf "$files"' EXIT
 gh run download "$run" --name web --dir "$files"
 test -s "$files/index.html"
-rsync -rt --delete --chmod=D755,F644 "$files/" "$server:unfilm/"
+rsync -rt --delete "$files/" "$server:unfilm/"
 ssh "$server" 'sudo publish-static-site unfilm'
 
 # The page, its rules for the browser, and the largest file
