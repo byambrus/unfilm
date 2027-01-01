@@ -8,6 +8,8 @@
 
 Unfilm is a free macOS app that turns a handheld video of a screen into a clean, straight video of just that screen. It finds the screen, follows it through the shake, corrects the perspective and crops everything else away.
 
+**[Use it in your browser](https://unfilm.markambrus.com)**, also on Windows, Linux and phones, or [install the Mac app](#install). Both work on your device, so your video is not uploaded.
+
 ![Left: a shaky phone video of a laptop on which Unfilm is downloaded and opened for the first time. Right: the same video after Unfilm, showing only the straightened screen.](https://github.com/byambrus/unfilm/releases/download/demo/demo.webp)
 
 <sub>Left: a real video, filmed by hand with an iPhone. Right: what Unfilm made of it, without any correction by hand. The video shows how to download Unfilm and open it for the first time, at 3× speed. Private details are covered.</sub>
