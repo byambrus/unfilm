@@ -112,6 +112,9 @@ async function corrected() {
     const same = await page.$$eval('a[href]:not(.brand)', links => links.filter(a => a.target !== '_blank').map(a => a.textContent));
     say(/Mozilla Public License/.test(await list.textContent('body')) && !same.length, `links open in a new tab ${same}`);
     await list.close();
+    await page.locator('#demo').scrollIntoViewIfNeeded();
+    const plays = await page.waitForFunction(() => { const v = document.querySelector('#demo'); return v.loop && v.currentTime > 0.3; }, null, { timeout: 10_000 }).then(() => true, () => false);
+    say(plays, 'the example video plays by itself');
     await t.drop();
     await t.until('review');
     const button = name => page.locator(`[data-state] section:not([hidden]) [data-do=${name}]`);

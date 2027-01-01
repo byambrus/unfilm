@@ -211,6 +211,6 @@ render();
 // MARK: Example
 
 const demo = $<HTMLVideoElement>('#demo');
-if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    new IntersectionObserver(([e]) => { if (e.isIntersecting) demo.play().catch(() => {}); else demo.pause(); }, { threshold: 0.3 }).observe(demo);
-}
+if (matchMedia('(prefers-reduced-motion: reduce)').matches) demo.pause();
+// It rests while it is out of sight, also while the page works on a video
+else new IntersectionObserver(([e]) => { if (e.isIntersecting) demo.play().catch(() => {}); else demo.pause(); }).observe(demo);
