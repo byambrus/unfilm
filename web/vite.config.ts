@@ -9,7 +9,7 @@ export const policy = [
     "font-src 'self'", "img-src 'self' blob: data:", "media-src 'self' blob:", "base-uri 'none'", "form-action 'none'",
 ].join('; ');
 
-/** The licenses of the parts by others, as a file beside the page. */
+/** The licenses of the open-source software made by others, as a file beside the page. */
 const licenses: Plugin = {
     name: 'licenses',
     generateBundle() {

@@ -107,6 +107,11 @@ async function turned() {
 }
 async function corrected() {
     const t = await open('plain'), { page } = t, lines = [], say = (ok, text) => lines.push(() => check(ok, text));
+    const [list] = await Promise.all([page.waitForEvent('popup'), page.getByRole('link', { name: 'open-source software' }).click()]);
+    await list.waitForLoadState();
+    const same = await page.$$eval('a[href]:not(.brand)', links => links.filter(a => a.target !== '_blank').map(a => a.textContent));
+    say(/Mozilla Public License/.test(await list.textContent('body')) && !same.length, `links open in a new tab ${same}`);
+    await list.close();
     await t.drop();
     await t.until('review');
     const button = name => page.locator(`[data-state] section:not([hidden]) [data-do=${name}]`);
